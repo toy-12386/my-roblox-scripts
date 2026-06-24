@@ -1,0 +1,619 @@
+local players = game:GetService("Players")
+local userInputService = game:GetService("UserInputService")
+local runService = game:GetService("RunService")
+local workspace = game:GetService("Workspace")
+local lighting = game:GetService("Lighting")
+local tweenService = game:GetService("TweenService")
+local localPlayer = players.LocalPlayer
+
+-- Защита от повторного запуска
+if _G.ModMenuLoaded then 
+	print("Скрипт уже запущен!")
+	return 
+end
+_G.ModMenuLoaded = true
+
+if localPlayer.Name == "toy_12386" or true then 
+
+	-- Основной интерфейс
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "ModMenuGui"
+	screenGui.Parent = localPlayer:WaitForChild("PlayerGui")
+	screenGui.ResetOnSpawn = false
+
+	-- Эффект размытия
+	local blurEffect = Instance.new("BlurEffect")
+	blurEffect.Size = 24
+	blurEffect.Parent = lighting
+
+	-- Приветственный текст
+	local introLabel = Instance.new("TextLabel")
+	introLabel.Size = UDim2.new(0, 400, 0, 100)
+	introLabel.Position = UDim2.new(0.5, -200, 0.5, -50)
+	introLabel.Text = "by toy_12386"
+	introLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	introLabel.BackgroundTransparency = 1
+	introLabel.Font = Enum.Font.SourceSansBold
+	introLabel.TextSize = 48
+	introLabel.TextTransparency = 1
+	introLabel.TextStrokeTransparency = 1
+	introLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+	introLabel.Parent = screenGui
+
+	-- Главное меню
+	local menuFrame = Instance.new("Frame")
+	menuFrame.Size = UDim2.new(0, 220, 0, 470)
+	menuFrame.Position = UDim2.new(0.5, -110, 0.5, -235)
+	menuFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	menuFrame.BorderSizePixel = 0
+	menuFrame.Visible = false
+	menuFrame.Parent = screenGui
+
+	local frameCorner = Instance.new("UICorner")
+	frameCorner.CornerRadius = UDim.new(0, 12)
+	frameCorner.Parent = menuFrame
+
+	-- Заголовок меню
+	local titleLabel = Instance.new("TextLabel")
+	titleLabel.Size = UDim2.new(1, 0, 0, 30)
+	titleLabel.Text = "Панель управления"
+	titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	titleLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+	titleLabel.Font = Enum.Font.SourceSansBold
+	titleLabel.TextSize = 16
+	titleLabel.Parent = menuFrame
+
+	local titleCorner = Instance.new("UICorner")
+	titleCorner.CornerRadius = UDim.new(0, 12)
+	titleCorner.Parent = titleLabel
+
+	local function roundElement(element, radius)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, radius or 8)
+		corner.Parent = element
+	end
+
+	-- Окно для списка игроков (ошибка в цвете исправлена здесь)
+	local playerListFrame = Instance.new("Frame")
+	playerListFrame.Size = UDim2.new(0, 200, 0, 300)
+	playerListFrame.Position = UDim2.new(1, 10, 0, 0)
+	playerListFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+	playerListFrame.BorderSizePixel = 0
+	playerListFrame.Visible = false
+	playerListFrame.Parent = menuFrame
+	roundElement(playerListFrame, 12)
+
+	local listTitle = Instance.new("TextLabel")
+	listTitle.Size = UDim2.new(1, 0, 0, 30)
+	listTitle.Text = "Выберите игрока"
+	listTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+	listTitle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+	listTitle.Font = Enum.Font.SourceSansBold
+	listTitle.TextSize = 14
+	listTitle.Parent = playerListFrame
+	roundElement(listTitle, 12)
+
+	local scrollingFrame = Instance.new("ScrollingFrame")
+	scrollingFrame.Size = UDim2.new(1, -10, 1, -40)
+	scrollingFrame.Position = UDim2.new(0, 5, 0, 35)
+	scrollingFrame.BackgroundTransparency = 1
+	scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+	scrollingFrame.ScrollBarThickness = 6
+	scrollingFrame.Parent = playerListFrame
+
+	local uiListLayout = Instance.new("UIListLayout")
+	uiListLayout.Padding = UDim.new(0, 5)
+	uiListLayout.Parent = scrollingFrame
+
+	-- Кнопки управления
+	local jumpButton = Instance.new("TextButton")
+	jumpButton.Size = UDim2.new(0, 180, 0, 40)
+	jumpButton.Position = UDim2.new(0, 20, 0, 40)
+	jumpButton.Text = "Прыжки: ВЫКЛ"
+	jumpButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+	jumpButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	jumpButton.Font = Enum.Font.SourceSansBold
+	jumpButton.TextSize = 16
+	jumpButton.Parent = menuFrame
+	roundElement(jumpButton)
+
+	local noclipButton = Instance.new("TextButton")
+	noclipButton.Size = UDim2.new(0, 180, 0, 40)
+	noclipButton.Position = UDim2.new(0, 20, 0, 90)
+	noclipButton.Text = "NoClip: ВЫКЛ"
+	noclipButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+	noclipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	noclipButton.Font = Enum.Font.SourceSansBold
+	noclipButton.TextSize = 16
+	noclipButton.Parent = menuFrame
+	roundElement(noclipButton)
+
+	local speedInput = Instance.new("TextBox")
+	speedInput.Size = UDim2.new(0, 180, 0, 40)
+	speedInput.Position = UDim2.new(0, 20, 0, 140)
+	speedInput.Text = "16" 
+	speedInput.PlaceholderText = "Скорость..."
+	speedInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+	speedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+	speedInput.Font = Enum.Font.SourceSansBold
+	speedInput.TextSize = 16
+	speedInput.ClearTextOnFocus = false
+	speedInput.Parent = menuFrame
+	roundElement(speedInput)
+
+	local flyButton = Instance.new("TextButton")
+	flyButton.Size = UDim2.new(0, 180, 0, 40)
+	flyButton.Position = UDim2.new(0, 20, 0, 190)
+	flyButton.Text = "Полет [F]: ВЫКЛ"
+	flyButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+	flyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	flyButton.Font = Enum.Font.SourceSansBold
+	flyButton.TextSize = 16
+	flyButton.Parent = menuFrame
+	roundElement(flyButton)
+
+	local shieldButton = Instance.new("TextButton")
+	shieldButton.Size = UDim2.new(0, 180, 0, 40)
+	shieldButton.Position = UDim2.new(0, 20, 0, 240)
+	shieldButton.Text = "Ореол [H]: ВЫКЛ"
+	shieldButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+	shieldButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	shieldButton.Font = Enum.Font.SourceSansBold
+	shieldButton.TextSize = 16
+	shieldButton.Parent = menuFrame
+	roundElement(shieldButton)
+
+	local tpButton = Instance.new("TextButton")
+	tpButton.Size = UDim2.new(0, 180, 0, 40)
+	tpButton.Position = UDim2.new(0, 20, 0, 290)
+	tpButton.Text = "Выдать ТП: ВЫКЛ"
+	tpButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+	tpButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	tpButton.Font = Enum.Font.SourceSansBold
+	tpButton.TextSize = 16
+	tpButton.Parent = menuFrame
+	roundElement(tpButton)
+
+	local freecamButton = Instance.new("TextButton")
+	freecamButton.Size = UDim2.new(0, 180, 0, 40)
+	freecamButton.Position = UDim2.new(0, 20, 0, 340)
+	freecamButton.Text = "Своб. камера: ВЫКЛ"
+	freecamButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+	freecamButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	freecamButton.Font = Enum.Font.SourceSansBold
+	freecamButton.TextSize = 16
+	freecamButton.Parent = menuFrame
+	roundElement(freecamButton)
+
+	local teleporterButton = Instance.new("TextButton")
+	teleporterButton.Size = UDim2.new(0, 180, 0, 40)
+	teleporterButton.Position = UDim2.new(0, 20, 0, 390)
+	teleporterButton.Text = "Телепортер"
+	teleporterButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+	teleporterButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	teleporterButton.Font = Enum.Font.SourceSansBold
+	teleporterButton.TextSize = 16
+	teleporterButton.Parent = menuFrame
+	roundElement(teleporterButton)
+	
+	local infoLabel = Instance.new("TextLabel")
+	infoLabel.Size = UDim2.new(1, 0, 0, 30)
+	infoLabel.Position = UDim2.new(0, 0, 0, 440)
+	infoLabel.Text = "[G] - Всё | [T] - Скрыть | [F] - Полет | [H] - Ореол"
+	infoLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+	infoLabel.BackgroundTransparency = 1
+	infoLabel.Font = Enum.Font.SourceSans
+	infoLabel.TextSize = 12
+	infoLabel.Parent = menuFrame
+
+	-- Плавная заставка на 3 секунды
+	task.spawn(function()
+		local tweenInfo = TweenInfo.new(0.8, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut)
+		local fadeIn = tweenService:Create(introLabel, tweenInfo, {TextTransparency = 0, TextStrokeTransparency = 0})
+		fadeIn:Play()
+		fadeIn.Completed:Wait()
+		task.wait(1.4)
+		local fadeOutText = tweenService:Create(introLabel, tweenInfo, {TextTransparency = 1, TextStrokeTransparency = 1})
+		local fadeOutBlur = tweenService:Create(blurEffect, tweenInfo, {Size = 0})
+		fadeOutText:Play()
+		fadeOutBlur:Play()
+		fadeOutText.Completed:Wait()
+		blurEffect:Destroy()
+		introLabel:Destroy()
+		menuFrame.Visible = true
+	end)
+
+	-- Логика перетаскивания (Drag & Drop)
+	local dragging, dragInput, dragStart, startPos
+	local function updateDrag(input)
+		local delta = input.Position - dragStart
+		menuFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+
+	local function initDragLogic(guiObject)
+		guiObject.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging = true
+				dragStart = input.Position
+				startPos = menuFrame.Position
+				input.Changed:Connect(function()
+					if input.UserInputState == Enum.UserInputState.End then dragging = false end
+				end)
+			end
+		end)
+		guiObject.InputChanged:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+		end)
+	end
+	initDragLogic(menuFrame)
+	initDragLogic(titleLabel)
+
+	userInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then updateDrag(input) end
+	end)
+
+	-- Переменные состояний
+	local jumpEnabled = false
+	local noclipActive = false
+	local flyActive = false
+	local menuVisible = true
+	local tpToolEnabled = false
+	local freecamActive = false
+	local listVisible = false
+	
+	local normalWalkSpeed = 16
+	local flySpeed = 50
+	local freecamSpeed = 1.5 
+	local cameraSensitivity = 0.004 -- Чувствительность мыши
+
+	local noclipConnection = nil
+	local flyConnection = nil
+	local shieldConnection = nil
+	local freecamConnection = nil
+	local freecamInputConnection = nil
+	local camera = workspace.CurrentCamera
+
+	local cameraRotX = 0
+	local cameraRotY = 0
+
+	-- Функция обновления списка игроков
+	local function updatePlayerList()
+		for _, child in pairs(scrollingFrame:GetChildren()) do
+			if child:IsA("TextButton") then child:Destroy() end
+		end
+
+		local count = 0
+		for _, p in pairs(players:GetPlayers()) do
+			if p ~= localPlayer then
+				count = count + 1
+				local pBtn = Instance.new("TextButton")
+				pBtn.Size = UDim2.new(1, -10, 0, 30)
+				pBtn.Text = p.DisplayName or p.Name
+				pBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+				pBtn.TextColor3 = Color3.fromRGB(235, 235, 235)
+				pBtn.Font = Enum.Font.SourceSans
+				pBtn.TextSize = 14
+				pBtn.Parent = scrollingFrame
+				roundElement(pBtn, 6)
+
+				pBtn.MouseButton1Click:Connect(function()
+					if p.Character and p.Character:FindFirstChild("HumanoidRootPart") and localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart") then
+						localPlayer.Character.HumanoidRootPart.CFrame = p.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 2)
+					end
+				end)
+			end
+		end
+		scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, count * 35)
+	end
+
+	teleporterButton.MouseButton1Click:Connect(function()
+		listVisible = not listVisible
+		playerListFrame.Visible = listVisible
+		if listVisible then updatePlayerList() end
+	end)
+
+	players.PlayerAdded:Connect(function() if listVisible then updatePlayerList() end end)
+	players.PlayerRemoving:Connect(function() if listVisible then updatePlayerList() end end)
+
+	-- Логика Свободной камеры (Вращение через GetMouseDelta)
+	local function toggleFreecam(targetState)
+		if targetState ~= nil then freecamActive = targetState else freecamActive = not freecamActive end
+		freecamButton.Text = freecamActive and "Своб. камера: ВКЛ" or "Своб. camera: ВЫКЛ"
+		freecamButton.BackgroundColor3 = freecamActive and Color3.fromRGB(50, 200, 50) or Color3.fromRGB(200, 50, 50)
+
+		local character = localPlayer.Character
+
+		if freecamActive then
+			if character then
+				for _, part in pairs(character:GetDescendants()) do
+					if part:IsA("BasePart") then part.Anchored = true end
+				end
+			end
+
+			-- Получаем текущий угол обзора перед отключением
+			local x, y, _ = camera.CFrame:ToEulerAnglesYXZ()
+			cameraRotX = y
+			cameraRotY = x
+
+			camera.CameraType = Enum.CameraType.Scriptable
+			
+			-- Слушаем движения мыши
+			freecamInputConnection = userInputService.InputChanged:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseMovement then
+					-- Вращаем только если зажат ПКМ или включен ShiftLock
+					if userInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) or userInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
+						local delta = input.Delta
+						cameraRotX = cameraRotX - delta.X * cameraSensitivity
+						cameraRotY = math.clamp(cameraRotY - delta.Y * cameraSensitivity, -math.rad(80), math.rad(80))
+					end
+				end
+			end)
+
+			freecamConnection = runService.RenderStepped:Connect(function()
+				local currentPos = camera.CFrame.Position
+				camera.CFrame = CFrame.new(currentPos) * CFrame.Angles(0, cameraRotX, 0) * CFrame.Angles(cameraRotY, 0, 0)
+
+				local lookVector = camera.CFrame.LookVector
+				local rightVector = camera.CFrame.RightVector
+				local moveDirection = Vector3.new(0,0,0)
+				
+				if userInputService:IsKeyDown(Enum.KeyCode.W) then moveDirection = moveDirection + lookVector end
+				if userInputService:IsKeyDown(Enum.KeyCode.S) then moveDirection = moveDirection - lookVector end
+				if userInputService:IsKeyDown(Enum.KeyCode.A) then moveDirection = moveDirection - rightVector end
+				if userInputService:IsKeyDown(Enum.KeyCode.D) then moveDirection = moveDirection + rightVector end
+				if userInputService:IsKeyDown(Enum.KeyCode.Space) then moveDirection = moveDirection + Vector3.new(0, 1, 0) end
+				if userInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDirection = moveDirection - Vector3.new(0, 1, 0) end
+				
+				if moveDirection.Magnitude > 0 then
+					camera.CFrame = camera.CFrame + (moveDirection.Unit * freecamSpeed)
+				end
+			end)
+		else
+			if character then
+				for _, part in pairs(character:GetDescendants()) do
+					if part:IsA("BasePart") then part.Anchored = false end
+				end
+			end
+
+			if freecamConnection then freecamConnection:Disconnect() freecamConnection = nil end
+			if freecamInputConnection then freecamInputConnection:Disconnect() freecamInputConnection = nil end
+			
+			camera.CameraType = Enum.CameraType.Custom
+			if character and character:FindFirstChild("Humanoid") then
+				camera.CameraSubject = character.Humanoid
+			end
+		end
+	end
+
+	-- Остальные функции панели
+	local function toggleJump(targetState)
+		if targetState ~= nil then jumpEnabled = targetState else jumpEnabled = not jumpEnabled end
+		jumpButton.Text = jumpEnabled and "Прыжки: ВКЛ" or "Прыжки: ВЫКЛ"
+		jumpButton.BackgroundColor3 = jumpEnabled and Color3.fromRGB(50, 200, 50) or Color3.fromRGB(200, 50, 50)
+	end
+
+	local function toggleNoclip(targetState)
+		if targetState ~= nil then noclipActive = targetState else noclipActive = not noclipActive end
+		noclipButton.Text = noclipActive and "NoClip: ВКЛ" or "NoClip: ВЫКЛ"
+		noclipButton.BackgroundColor3 = noclipActive and Color3.fromRGB(50, 200, 50) or Color3.fromRGB(200, 50, 50)
+		
+		if noclipActive then
+			if not noclipConnection then
+				noclipConnection = runService.Stepped:Connect(function()
+					local character = localPlayer.Character
+					if character then
+						for _, part in pairs(character:GetDescendants()) do
+							if part:IsA("BasePart") then part.CanCollide = false end
+						end
+					end
+				end)
+			end
+		else
+			if noclipConnection then noclipConnection:Disconnect() noclipConnection = nil end
+			local character = localPlayer.Character
+			if character then
+				for _, part in pairs(character:GetDescendants()) do
+					if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then part.CanCollide = true end
+				end
+			end
+		end
+	end
+
+	local function toggleFly(targetState)
+		if targetState ~= nil then flyActive = targetState else flyActive = not flyActive end
+		flyButton.Text = flyActive and "Полет [F]: ВКЛ" or "Полет [F]: ВЫКЛ"
+		flyButton.BackgroundColor3 = flyActive and Color3.fromRGB(50, 200, 50) or Color3.fromRGB(200, 50, 50)
+
+		local character = localPlayer.Character
+		local rpart = character and character:FindFirstChild("HumanoidRootPart")
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+		if flyActive then
+			speedInput.Text = tostring(flySpeed)
+			if rpart and humanoid then
+				local bodyVelocity = Instance.new("BodyVelocity")
+				bodyVelocity.Name = "FlyVelocity"
+				bodyVelocity.MaxForce = Vector3.new(100000, 100000, 100000)
+				bodyVelocity.Parent = rpart
+
+				local bodyGyro = Instance.new("BodyGyro")
+				bodyGyro.Name = "FlyGyro"
+				bodyGyro.MaxTorque = Vector3.new(100000, 100000, 100000)
+				bodyGyro.Parent = rpart
+
+				humanoid.PlatformStand = true
+
+				flyConnection = runService.RenderStepped:Connect(function()
+					if rpart and bodyVelocity and bodyGyro then
+						bodyGyro.CFrame = camera.CFrame
+						local direction = Vector3.new(0, 0, 0)
+						if userInputService:IsKeyDown(Enum.KeyCode.W) then direction = direction + camera.CFrame.LookVector end
+						if userInputService:IsKeyDown(Enum.KeyCode.S) then direction = direction - camera.CFrame.LookVector end
+						if userInputService:IsKeyDown(Enum.KeyCode.A) then direction = direction - camera.CFrame.RightVector end
+						if userInputService:IsKeyDown(Enum.KeyCode.D) then direction = direction + camera.CFrame.RightVector end
+						if userInputService:IsKeyDown(Enum.KeyCode.Space) then direction = direction + Vector3.new(0, 1, 0) end
+						if userInputService:IsKeyDown(Enum.KeyCode.LeftShift) then direction = direction - Vector3.new(0, 1, 0) end
+
+						bodyVelocity.Velocity = direction.Unit * flySpeed
+						if direction == Vector3.new(0, 0, 0) then bodyVelocity.Velocity = Vector3.new(0, 0, 0) end
+					end
+				end)
+			end
+		else
+			speedInput.Text = tostring(normalWalkSpeed)
+			if flyConnection then flyConnection:Disconnect() flyConnection = nil end
+			if rpart then
+				local bv = rpart:FindFirstChild("FlyVelocity")
+				local bg = rpart:FindFirstChild("FlyGyro")
+				if bv then bv:Destroy() end
+				if bg then bg:Destroy() end
+			end
+			if humanoid then
+				humanoid.PlatformStand = false
+				humanoid.WalkSpeed = normalWalkSpeed
+			end
+		end
+	end
+
+	-- Защитный Ореол
+	local shieldActive = false
+	local klist = {}
+	local updateIndex = 1
+	local shieldConfig = { radius = 40, height = 100, rotationSpeed = 10, attractionStrength = 1000, maxPartsPerFrame = 10000 }
+
+	local function checkPart(part)
+		if part:IsA("BasePart") and not part.Anchored and part:IsDescendantOf(workspace) then
+			if localPlayer.Character and part:IsDescendantOf(localPlayer.Character) then return false end
+			pcall(function() part.CustomPhysicalProperties = PhysicalProperties.new(0, 0, 0, 0, 0) part.CanCollide = false end)
+			return true
+		end
+		return false
+	end
+
+	local function addPartToList(part) if checkPart(part) and not table.find(klist, part) then table.insert(klist, part) end end
+	local function removePartFromList(part) local id = table.find(klist, part) if id then table.remove(klist, id) end end
+	local function collectAllParts() klist = {} for _, part in pairs(workspace:GetDescendants()) do addPartToList(part) end end
+
+	local function updateOrbit()
+		if not shieldActive then return end
+		local character = localPlayer.Character
+		local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+		if not rootPart then return end
+		local centerPos = rootPart.Position
+		local partsThisFrame = shieldConfig.maxPartsPerFrame or 100
+
+		for i = updateIndex, math.min(updateIndex + partsThisFrame - 1, #klist) do
+			local blox = klist[i]
+			if blox and blox.Parent and not blox.Anchored and not blox:IsDescendantOf(character) then
+				local zop = blox.Position
+				local trix = (Vector3.new(zop.X, centerPos.Y, zop.Z) - centerPos).Magnitude
+				local nurv = math.atan2(zop.Z - centerPos.Z, zop.X - centerPos.X)
+				local flurn = nurv + math.rad(shieldConfig.rotationSpeed)
+				local gorma = Vector3.new(centerPos.X + math.cos(flurn) * math.min(shieldConfig.radius, trix), centerPos.Y + (shieldConfig.height * math.abs(math.sin((zop.Y - centerPos.Y) / shieldConfig.height))), centerPos.Z + math.sin(flurn) * math.min(shieldConfig.radius, trix))
+				pcall(function() blox.Velocity = (gorma - blox.Position).Unit * shieldConfig.attractionStrength end)
+			end
+		end
+		updateIndex = updateIndex + partsThisFrame
+		if updateIndex > #klist then updateIndex = 1 end
+	end
+
+	local addedConnection, removingConnection, shieldConnection
+	local function toggleShield(targetState)
+		if targetState ~= nil then shieldActive = targetState else shieldActive = not shieldActive end
+		shieldButton.Text = shieldActive and "Ореол [H]: ВКЛ" or "Ореол [H]: ВЫКЛ"
+		shieldButton.BackgroundColor3 = shieldActive and Color3.fromRGB(50, 200, 50) or Color3.fromRGB(200, 50, 50)
+
+		if shieldActive then
+			collectAllParts()
+			addedConnection = workspace.DescendantAdded:Connect(addPartToList)
+			removingConnection = workspace.DescendantRemoving:Connect(removePartFromList)
+			shieldConnection = runService.Heartbeat:Connect(updateOrbit)
+		else
+			if addedConnection then addedConnection:Disconnect() end
+			if removingConnection then removingConnection:Disconnect() end
+			if shieldConnection then shieldConnection:Disconnect() end
+			updateIndex = 1
+		end
+	end
+
+	local function giveTpTool()
+		local mouse = localPlayer:GetMouse()
+		local tool = Instance.new("Tool")
+		tool.RequiresHandle = false
+		tool.Name = "тп"
+		tool.Activated:Connect(function()
+			if localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart") then
+				localPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 2.5, 0))
+			end
+		end)
+		tool.Parent = localPlayer.Backpack
+	end
+
+	local function removeTpTool()
+		if localPlayer.Backpack:FindFirstChild("тп") then localPlayer.Backpack["тп"]:Destroy() end
+		if localPlayer.Character and localPlayer.Character:FindFirstChild("тп") then localPlayer.Character["тп"]:Destroy() end
+	end
+
+	local function toggleTpTool(targetState)
+		if targetState ~= nil then tpToolEnabled = targetState else tpToolEnabled = not tpToolEnabled end
+		tpButton.Text = tpToolEnabled and "Выдать ТП: ВКЛ" or "Выдать ТП: ВЫКЛ"
+		tpButton.BackgroundColor3 = tpToolEnabled and Color3.fromRGB(50, 200, 50) or Color3.fromRGB(200, 50, 50)
+		if tpToolEnabled then giveTpTool() else removeTpTool() end
+	end
+
+	-- Изменение скорости
+	speedInput:GetPropertyChangedSignal("Text"):Connect(function()
+		local text = speedInput.Text
+		if text == "" then return end
+		local cleanText = text:gsub("%D", "")
+		if cleanText ~= "" then
+			local num = tonumber(cleanText)
+			if num > 9999999999 then num = 9999999999 cleanText = "9999999999" end
+			if flyActive then flySpeed = num else
+				normalWalkSpeed = num 
+				local character = localPlayer.Character
+				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+				if humanoid then humanoid.WalkSpeed = normalWalkSpeed end
+			end
+		end
+		if text ~= cleanText then speedInput.Text = cleanText end
+	end)
+
+	localPlayer.CharacterAdded:Connect(function(character)
+		if flyActive then toggleFly(false) end
+		if freecamActive then toggleFreecam(false) end
+		local humanoid = character:WaitForChild("Humanoid", 5)
+		if humanoid then humanoid.WalkSpeed = normalWalkSpeed end
+		task.wait(1) 
+		if shieldActive then collectAllParts() end
+		if tpToolEnabled then giveTpTool() end
+	end)
+
+	jumpButton.MouseButton1Click:Connect(toggleJump)
+	noclipButton.MouseButton1Click:Connect(toggleNoclip)
+	flyButton.MouseButton1Click:Connect(toggleFly)
+	shieldButton.MouseButton1Click:Connect(toggleShield)
+	tpButton.MouseButton1Click:Connect(toggleTpTool)
+	freecamButton.MouseButton1Click:Connect(toggleFreecam)
+
+	userInputService.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed then return end
+		if input.KeyCode == Enum.KeyCode.G then
+			if not jumpEnabled or not noclipActive then toggleJump(true) toggleNoclip(true) else toggleJump(false) toggleNoclip(false) end
+		end
+		if input.KeyCode == Enum.KeyCode.T then
+			menuVisible = not menuVisible
+			menuFrame.Visible = menuVisible
+		end
+		if input.KeyCode == Enum.KeyCode.F then toggleFly() end
+		if input.KeyCode == Enum.KeyCode.H then toggleShield() end
+	end)
+
+	userInputService.JumpRequest:Connect(function()
+		if jumpEnabled and not flyActive then
+			local character = localPlayer.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if humanoid then humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
+		end
+	end)
+end
